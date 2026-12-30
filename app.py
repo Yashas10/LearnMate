@@ -32,7 +32,7 @@ def ask():
 
     try:
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model='gemini-3.5-flash-lite',
             contents=selected_prompt,
             config=types.GenerateContentConfig(
                 system_instruction="You are LearnMate, a helpful and encouraging academic tutor. Format your responses cleanly using plain text and bullet points.",
