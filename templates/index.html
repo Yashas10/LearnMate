@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnMate - AI Learning Assistant</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        p.subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 25px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        select, input[type="text"] {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        select {
+            width: 35%;
+            background-color: #fff;
+        }
+        input[type="text"] {
+            width: 65%;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        #output-box {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #ecf0f1;
+            border-left: 5px solid #3498db;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎓 LearnMate</h1>
+    <p class="subtitle">Your AI-powered learning assistant for clear explanations, quick summaries, and practice quizzes.</p>
+
+    <div class="controls">
+        <select id="mode">
+            <option value="explain">Explain a Concept</option>
+            <option value="summarize">Summarize Notes</option>
+            <option value="quiz">Generate a 3-Question Quiz</option>
+        </select>
+        <input type="text" id="topic" placeholder="Enter a topic or paste text here..." required>
+    </div>
+
+    <button id="submit-btn" onclick="askLearnMate()">Ask LearnMate</button>
+
+    <div id="output-box"></div>
+</div>
+
+<script>
+    async function askLearnMate() {
+        const mode = document.getElementById('mode').value;
+        const topic = document.getElementById('topic').value.trim();
+        const btn = document.getElementById('submit-btn');
+        const outputBox = document.getElementById('output-box');
+
+        if (!topic) {
+            alert("Please enter a topic or some text first!");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "LearnMate is thinking...";
+        outputBox.style.display = "block";
+        outputBox.innerText = "Generating your study material...";
+
+        try {
+            const response = await fetch('/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: mode, topic: topic })
+            });
+
+            const data = await response.json();
+            if (data.error) {
+                outputBox.innerText = "Error: " + data.error;
+            } else {
+                outputBox.innerText = data.reply;
+            }
+        } catch (err) {
+            outputBox.innerText = "Failed to connect to the LearnMate server.";
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Ask LearnMate";
+        }
+    }
+</script>
+
+</body>
+</html>
